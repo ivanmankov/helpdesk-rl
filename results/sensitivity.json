@@ -1,0 +1,190 @@
+{
+  "base_seed": 4101,
+  "surge_seed": 4102,
+  "shifts_per_level": 500,
+  "threshold": 1,
+  "training_seed": 7,
+  "q_sha256": "93ba71af228cd388d91087266d1f5e3db1754970eeacee678d63c8a125a059aa",
+  "extra_urgent_per_half_hour": {
+    "0.0": {
+      "threshold": {
+        "cost": 28.6268,
+        "transfers": 6.75,
+        "transfer_minutes": 67.36,
+        "urgent_arrived": 28.384,
+        "urgent_eligible": 25.38,
+        "urgent_breached": 1.956,
+        "urgent_open": 1.554,
+        "urgent_wait_minutes": 409.58,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 4.446,
+        "routine_open": 6.19,
+        "routine_wait_minutes": 1450.02,
+        "urgent_breach_pct": 7.706855791962175,
+        "urgent_mean_wait": 14.429960541149944,
+        "routine_breach_pct": 19.994603345925526,
+        "routine_mean_wait": 50.43898705996939
+      },
+      "q_learning": {
+        "cost": 37.145520000000005,
+        "transfers": 7.06,
+        "transfer_minutes": 70.54,
+        "urgent_arrived": 28.384,
+        "urgent_eligible": 25.38,
+        "urgent_breached": 4.55,
+        "urgent_open": 2.362,
+        "urgent_wait_minutes": 589.83,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 4.012,
+        "routine_open": 5.614,
+        "routine_wait_minutes": 1425.29,
+        "urgent_breach_pct": 17.92750197005516,
+        "urgent_mean_wait": 20.780369222096954,
+        "routine_breach_pct": 18.04281345565749,
+        "routine_mean_wait": 49.57875330457771
+      },
+      "cost_savings": {
+        "saving": -8.518720000000002,
+        "lo": -9.890780000000001,
+        "hi": -7.197700000000003
+      }
+    },
+    "0.6": {
+      "threshold": {
+        "cost": 36.52374,
+        "transfers": 6.094,
+        "transfer_minutes": 60.83,
+        "urgent_arrived": 30.876,
+        "urgent_eligible": 27.872,
+        "urgent_breached": 3.6,
+        "urgent_open": 1.666,
+        "urgent_wait_minutes": 561.65,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 5.252,
+        "routine_open": 6.878,
+        "routine_wait_minutes": 1579.54,
+        "urgent_breach_pct": 12.916188289322617,
+        "urgent_mean_wait": 18.190503951289028,
+        "routine_breach_pct": 23.619355999280447,
+        "routine_mean_wait": 54.94434395436204
+      },
+      "q_learning": {
+        "cost": 48.81222,
+        "transfers": 6.934,
+        "transfer_minutes": 69.25,
+        "urgent_arrived": 30.876,
+        "urgent_eligible": 27.872,
+        "urgent_breached": 7.37,
+        "urgent_open": 2.99,
+        "urgent_wait_minutes": 859.74,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 4.438,
+        "routine_open": 6.024,
+        "routine_wait_minutes": 1493.38,
+        "urgent_breach_pct": 26.442307692307693,
+        "urgent_mean_wait": 27.84492809949475,
+        "routine_breach_pct": 19.9586256520957,
+        "routine_mean_wait": 51.94726589675803
+      },
+      "cost_savings": {
+        "saving": -12.288479999999998,
+        "lo": -13.962979999999998,
+        "hi": -10.648499999999999
+      }
+    },
+    "1.2": {
+      "threshold": {
+        "cost": 48.36974,
+        "transfers": 5.382,
+        "transfer_minutes": 53.71,
+        "urgent_arrived": 33.272,
+        "urgent_eligible": 30.268,
+        "urgent_breached": 6.532,
+        "urgent_open": 1.946,
+        "urgent_wait_minutes": 800.46,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 5.778,
+        "routine_open": 7.512,
+        "routine_wait_minutes": 1670.88,
+        "urgent_breach_pct": 21.580547112462007,
+        "urgent_mean_wait": 24.058066842991103,
+        "routine_breach_pct": 25.984889368591475,
+        "routine_mean_wait": 58.121608459718935
+      },
+      "q_learning": {
+        "cost": 62.49493999999999,
+        "transfers": 6.796,
+        "transfer_minutes": 67.83,
+        "urgent_arrived": 33.272,
+        "urgent_eligible": 30.268,
+        "urgent_breached": 10.754,
+        "urgent_open": 3.73,
+        "urgent_wait_minutes": 1189.03,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 4.748,
+        "routine_open": 6.476,
+        "routine_wait_minutes": 1556.61,
+        "urgent_breach_pct": 35.52927183824501,
+        "urgent_mean_wait": 35.73665544602068,
+        "routine_breach_pct": 21.35276128800144,
+        "routine_mean_wait": 54.146723250313066
+      },
+      "cost_savings": {
+        "saving": -14.125199999999996,
+        "lo": -15.87274,
+        "hi": -12.412639999999993
+      }
+    },
+    "1.8": {
+      "threshold": {
+        "cost": 62.94248,
+        "transfers": 4.682,
+        "transfer_minutes": 46.75,
+        "urgent_arrived": 35.654,
+        "urgent_eligible": 32.65,
+        "urgent_breached": 10.226,
+        "urgent_open": 2.488,
+        "urgent_wait_minutes": 1119.61,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 6.24,
+        "routine_open": 8.036,
+        "routine_wait_minutes": 1746.47,
+        "urgent_breach_pct": 31.320061255742726,
+        "urgent_mean_wait": 31.40208672238739,
+        "routine_breach_pct": 28.062601187263898,
+        "routine_mean_wait": 60.75100876582719
+      },
+      "q_learning": {
+        "cost": 77.87715999999999,
+        "transfers": 6.672,
+        "transfer_minutes": 66.64,
+        "urgent_arrived": 35.654,
+        "urgent_eligible": 32.65,
+        "urgent_breached": 14.562,
+        "urgent_open": 4.81,
+        "urgent_wait_minutes": 1605.29,
+        "routine_arrived": 28.748,
+        "routine_eligible": 22.236,
+        "routine_breached": 4.97,
+        "routine_open": 6.796,
+        "routine_wait_minutes": 1592.02,
+        "urgent_breach_pct": 44.60030627871363,
+        "urgent_mean_wait": 45.02412071576822,
+        "routine_breach_pct": 22.351142291779098,
+        "routine_mean_wait": 55.37846111033811
+      },
+      "cost_savings": {
+        "saving": -14.934679999999991,
+        "lo": -16.728199999999987,
+        "hi": -13.293219999999991
+      }
+    }
+  }
+}

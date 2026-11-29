@@ -1,0 +1,15 @@
+{
+  "reproduced_byte_for_byte": [
+    "pilot.json",
+    "results.json",
+    "selected_q.json",
+    "test_shifts.json"
+  ],
+  "unique_pilot_validation_test_shifts": 1660,
+  "test_policy_rows_replayed_and_costs_recomputed": 2000,
+  "peak_pilot": {
+    "shifts": 80,
+    "mean_load_fraction_of_total_staffed_minutes": 0.9956597222222222,
+    "shifts_within_total_nominal_capacity": 45
+  }
+}
