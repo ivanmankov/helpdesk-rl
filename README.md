@@ -1,8 +1,8 @@
 # Help desk staffing with Q-learning
 
-When should a help desk manager move a flexible employee to the urgent queue? This project compares tabular Q-learning with a queue-length rule in a synthetic service desk. The simulator includes separate SLA targets, service times, and a reassignment delay. An employee finishes the current ticket before moving.
+A simulated help desk has separate queues for urgent and routine tickets. Every 30 minutes, one employee can be reassigned. They finish their current ticket first, then spend 10 minutes switching queues. The experiment compares tabular Q-learning with a queue-length rule.
 
-The validation-tuned rule had lower operating cost on both held-out workloads. During peak shifts, the learned policy left fewer Routine tickets open but missed more Urgent deadlines. Under the specified costs, the simple rule was the better choice.
+The threshold rule cost less on both test workloads. During peak shifts, Q-learning left fewer routine tickets open but missed more urgent deadlines.
 
 | Peak test, 500 shifts | Threshold rule | Q-learning |
 | --- | ---: | ---: |
@@ -14,11 +14,11 @@ The validation-tuned rule had lower operating cost on both held-out workloads. D
 
 ![Held-out SLA breaches and closing backlog by queue and demand regime](results/queue_metrics.png)
 
-See the [report](report.md) for both test regimes, the full counts, and the controlled follow-up that varies only extra Urgent arrivals. The [main protocol](protocol.md) defines the simulator and split, and the [follow-up protocol](sensitivity.md) defines the stress test.
+[Full results](report.md) · [Simulator and evaluation protocol](protocol.md) · [Urgent-demand stress test](sensitivity.md)
 
 ## Reproduce on a CPU
 
-The simulator and experiments use the Python standard library. From the repository root:
+The simulator and experiments use the Python standard library. Run these commands from the repository root.
 
 ```sh
 python3 -m unittest -v
