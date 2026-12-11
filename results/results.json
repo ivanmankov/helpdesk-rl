@@ -6,7 +6,7 @@
   "source_sha256": {
     "helpdesk.py": "6ec73f20fa9c2109acc267e9bb00d41059314ad5d5532f79e46e7af55882ce80",
     "experiment.py": "4a10da7af528f53d7df4dbbe06e2a09c8ad080cbdd032408224a76a20fb31858",
-    "protocol.md": "c8a8ca643c2d536c732d14e2a3e7ba6d18893118bd3b6ecfebbee74883ed4893"
+    "protocol.md": "65d73b878195a7002f0eca4a46de143391a2c75f852fcc87f6062daa64c0b9ec"
   },
   "splits": {
     "pilot": [

@@ -1,39 +1,37 @@
-# Adaptive staffing for a help desk
+# Adaptive staffing protocol
 
-The research question is whether tabular Q-learning can reduce total operating cost relative to a threshold rule without allowing routine work to accumulate when urgent demand spikes.
+This protocol fixes the simulator rules, state representation, and evaluation split before training starts. I want to check whether tabular Q-learning lowers total shift cost relative to a simple queue-length cutoff without dumping Routine work into closing backlog during Urgent surges.
 
-## Simulation assumptions fixed before training
+## Simulator rules
 
-| Parameter | Assumption |
+| Parameter | Fixed rule |
 | --- | --- |
-| Shift and decisions | One 8-hour shift, empty queues at opening, 5-minute simulation ticks. A routing decision every 30 minutes. |
-| Staffing | One agent assigned permanently to each queue, plus one flexible agent initially assigned to Routine. Dedicated and flexible agents work at the same speed within a queue. |
-| Ticket order | First come, first served within each queue. No abandonment or transfer of tickets across queues. |
-| SLA | Resolution within 60 minutes for Urgent and 120 minutes for Routine, measured from arrival to completion. Completion at the deadline meets SLA. |
-| Service time | Independently sampled in 5-minute increments, uniformly from 10–30 minutes for Urgent and 15–35 for Routine. Mean service time is 20 and 25 minutes respectively. |
-| Flexible agent transfer | The agent finishes the current ticket before switching. A transfer takes 10 minutes, during which the agent cannot process tickets. Once requested, a transfer proceeds to completion. At the new queue the agent starts the oldest waiting ticket. |
-| Arrivals | Independent Poisson draws per 5-minute tick. Base rates per half-hour are 1.65 Urgent and 1.70 Routine. Each regular shift has a 90-minute busy period with rates of 2.45 and 2.20. Peak shifts have a two-hour busy period at 3.30 and 2.65. The start varies by shift. Inputs are synthetic. |
-| Objective | Loss of 3 per first Urgent breach, 1 per first Routine breach, 0.03 per waiting-ticket tick, 0.10 per transfer tick, and 0.75 per ticket still open at shift end. Q-learning receives the negative of this loss. |
+| Shift and decisions | One 8-hour shift (480 minutes), empty queues at minute 0, 5-minute ticks. Controller acts every 30 minutes. |
+| Staffing | One permanent agent on Urgent, one on Routine, plus one flexible agent starting on Routine. All agents work at identical speeds within a queue. |
+| Queue discipline | First come, first served inside each queue. Tickets never abandon and never move between queues. |
+| SLA | 60 minutes from arrival to completion for Urgent, 120 minutes for Routine. Finishing right on the deadline counts as met. |
+| Service time | Drawn independently in 5-minute steps, uniform over 10 to 30 minutes for Urgent (mean 20) and 15 to 35 for Routine (mean 25). |
+| Flexible transfer | When reassigned, the agent finishes the active ticket first and then spends 10 minutes switching without serving anyone. Committed transfers cannot be cancelled. Upon arrival the agent pulls the oldest waiting ticket. |
+| Arrivals | Independent Poisson draws per 5-minute tick with synthetic base rates of 1.65 Urgent and 1.70 Routine per half-hour. Regular shifts include a 90-minute busy window at 2.45 and 2.20, while peak shifts run a 120-minute busy window at 3.30 and 2.65 with a random start time. |
+| Loss weights | 3 per first Urgent SLA breach, 1 per first Routine breach, 0.03 per waiting-ticket tick, 0.10 per transfer tick, and 0.75 per ticket open at closing. Q-learning receives negative loss as reward. |
 
-At the end of a shift, **backlog** is the number of open tickets including tickets in service. The SLA denominator includes arrivals whose deadline falls within the shift. An open ticket with a deadline at or before closing is a breach. An open ticket whose deadline comes later still contributes to backlog. Mean wait measures minutes from arrival to service start, or to closing for tickets still waiting. Thus wait for open tickets is censored at closing.
+Backlog at closing counts every open ticket, including tickets currently in service. Only tickets whose SLA deadline falls at or before minute 480 enter the breach denominator, so an unserved ticket due before closing triggers both a breach and a backlog charge, whereas a late arrival due after minute 480 counts only toward backlog. Mean wait measures minutes from arrival to service start and is censored at closing for tickets still waiting.
 
-## Tabular state and actions
+## Tabular observation and actions
 
-Queue sizes count tickets waiting for service. For each queue the size bins are 0, 1–2, 3–5, and 6+. The oldest waiting age is binned relative to the queue's SLA:
+Each queue's waiting count is binned into four buckets: 0, 1 to 2, 3 to 5, and 6 or more. Oldest waiting ticket age is binned against that queue's SLA:
 
-| Queue | Empty | Less than half SLA | Half to just below SLA | At or over SLA |
+| Queue | Empty | Under half SLA | Half to below SLA | At or past SLA |
 | --- | --- | --- | --- | --- |
-| Urgent | Separate state | 0–29 min | 30–59 min | 60+ min |
-| Routine | Separate state | 0–59 min | 60–119 min | 120+ min |
+| Urgent | Separate bin | 0 to 29 min | 30 to 59 min | 60+ min |
+| Routine | Separate bin | 0 to 59 min | 60 to 119 min | 120+ min |
 
-The other features are the flexible agent's current assignment and whether they are idle, busy, committed to a transfer, or switching, plus the two-hour block of the shift. The two actions request Urgent or Routine. During a committed transfer the choice has no effect. The observation compresses the underlying state, so the same table entry can represent different exact workloads and residual service times.
+Alongside those four queue features, the state includes the flexible agent's current queue, their status (idle, busy, committed to transfer, or switching), and the 2-hour block of the shift. Two actions exist: target Urgent or target Routine. Committed transfers ignore new actions. Because the table compresses exact queue details and drops remaining service time, distinct shift configurations share the same state key.
 
-## Experiment
+## Training and evaluation split
 
-- Generate independent regular training shifts and separate fixed validation and test shifts. Use both regular and peak scenarios in validation. The test uses fresh scenarios and is reported separately for regular and peak demand.
-- Train five Q-learning policies on 6,000 shifts each. Freeze all policies before evaluation. Select one by mean validation operating cost over the two equally sized validation scenarios. Report sensitivity to training seed using all five policies.
-- Select the baseline's Urgent queue-length threshold by exactly the same validation objective. Test thresholds 0–12, covering always Urgent through rarely Urgent. At each decision the rule targets Urgent if the waiting count reaches the threshold and Routine otherwise. With tied scores prefer the lower threshold. The simulator executes both policies with the same transfer rule.
-- Evaluate on 500 regular and 500 peak shifts. Each policy sees the same arrivals and per-ticket service requirements for each shift. Quantify the paired test cost difference with a 95% bootstrap interval over shifts, conditional on the selected policies. Report each queue's breach count and rate, mean wait, and closing backlog, plus transfers and operating cost.
-- Run an isolated pilot before training to check whether typical peak demand can be served within a shift. Use fixed allocations and a simple threshold only. Keep pilot cases outside validation and test.
-
-Training uses 5 seeds, a learning rate of 0.12, a discount of 1 for the finite shift cost, and ε-greedy exploration decaying exponentially from 1.0 to a floor of 0.05. The controller uses the current queue to break greedy ties.
+1. Sample independent regular shifts for training, fixed regular and peak shifts for validation, and fresh regular and peak shifts for testing. Never tune on test.
+2. Train five Q-learning agents for 6,000 regular shifts each using learning rate 0.12, discount factor 1.0 (finite shift horizon), and exponential epsilon-greedy decay from 1.0 down to 0.05 with greedy ties broken in favor of the current queue. Freeze all five policies, pick the best one by mean validation cost across the equal-sized regular and peak validation sets, and report all five seeds on test.
+3. Sweep baseline Urgent queue-length thresholds from 0 (always Urgent) to 12 on the exact same validation objective, breaking exact ties toward the lower threshold. Both use identical transfer rules.
+4. Test the two frozen policies on 500 regular shifts and 500 peak shifts with paired arrivals and paired per-ticket service times. Compute a 95% paired bootstrap interval over test shifts for the cost difference, and break out breach counts, breach rates, mean wait, closing backlog, transfers, and total cost separately by queue.
+5. Run a separate 80-shift peak pilot before training using fixed allocations and a simple cutoff of 3 to verify that peak demand creates a real capacity trade-off without touching validation or test seeds.

@@ -1,8 +1,8 @@
 # Help desk staffing with Q-learning
 
-A simulated help desk has separate queues for urgent and routine tickets. Every 30 minutes, one employee can be reassigned. They finish their current ticket first, then spend 10 minutes switching queues. The experiment compares tabular Q-learning with a queue-length rule.
+I built a small discrete-time simulator to test whether tabular Q-learning can beat a simple queue-length rule when moving one flexible support agent between an Urgent queue and a Routine queue. It lost. On regular shifts and on peak shifts, a validation-tuned threshold spent less total operating cost than any of the five trained Q-learning seeds.
 
-The threshold rule cost less on both test workloads. During peak shifts, Q-learning left fewer routine tickets open but missed more urgent deadlines.
+Every 30 minutes the controller picks a target queue for the flexible agent, who finishes the ticket already in hand and then sits out a 10-minute handover before taking the oldest waiting ticket on the other side. Q-learning cleared slightly more Routine tickets when demand spiked, yet it gave up far too many Urgent SLA deadlines to come out ahead under the fixed penalty weights.
 
 | Peak test, 500 shifts | Threshold rule | Q-learning |
 | --- | ---: | ---: |
@@ -14,11 +14,11 @@ The threshold rule cost less on both test workloads. During peak shifts, Q-learn
 
 ![Held-out SLA breaches and closing backlog by queue and demand regime](results/queue_metrics.png)
 
-[Full results](report.md) · [Simulator and evaluation protocol](protocol.md) · [Urgent-demand stress test](sensitivity.md)
+Full write-up in [report.md](report.md), simulator rules in [protocol.md](protocol.md), and the extra arrival stress test in [sensitivity.md](sensitivity.md).
 
-## Reproduce on a CPU
+## Running it locally
 
-The simulator and experiments use the Python standard library. Run these commands from the repository root.
+Everything except the chart uses only the Python standard library. Run the tests and experiments from the repository root:
 
 ```sh
 python3 -m unittest -v
@@ -27,9 +27,9 @@ python3 experiment.py
 python3 sensitivity.py
 ```
 
-The experiments use fixed seeds and save validation scores, the selected Q-table, and results by test shift. The stress test loads the selected policies without retraining. Reference outputs were generated with Python 3.15.2 on Apple Silicon.
+Seeds are pinned inside the scripts, so re-running them overwrites the JSON artifacts under `results/` with the same numbers recorded on Python 3.15.2 (Apple Silicon). The stress test reads the saved Q-table and baseline threshold directly without retraining.
 
-To regenerate the figure, create a Python environment with Matplotlib:
+To redraw the PNG chart:
 
 ```sh
 python3 -m venv .venv
@@ -37,15 +37,15 @@ python3 -m venv .venv
 .venv/bin/python plot.py
 ```
 
-## Files
+## Repo layout
 
-| File | Content |
+| File | What it holds |
 | --- | --- |
-| `helpdesk.py` | Synthetic ticket arrivals, queue discipline, SLA, and staff transfers |
-| `experiment.py` | Training, validation, threshold selection, and the held-out comparison |
-| `sensitivity.py` | Controlled stress test with the frozen policies |
-| `test_helpdesk.py` | Tests for SLA boundaries, transfer timing, backlog, and observation bins |
-| [`results/results.json`](results/results.json) | Validation scores, test summaries, seed sensitivity, and source hashes |
-| [`results/test_shifts.json`](results/test_shifts.json) | Paired results per test shift |
-| [`results/selected_q.json`](results/selected_q.json) | Q-table selected by validation cost |
-| [`results/sensitivity.json`](results/sensitivity.json) | Results by added Urgent arrival rate |
+| `helpdesk.py` | Shift simulator, Poisson ticket arrivals, FIFO queues, SLA tracking, transfer delay |
+| `experiment.py` | Pilot run, 5-seed Q-learning training, validation selection, held-out comparison |
+| `sensitivity.py` | Frozen-policy stress test sweeping extra Urgent arrival intensity |
+| `test_helpdesk.py` | Unit tests for SLA deadlines, transfer timing, closing backlog, state bins |
+| [`results/results.json`](results/results.json) | Validation scores, test summaries, seed sensitivity, source file hashes |
+| [`results/test_shifts.json`](results/test_shifts.json) | Per-shift paired outcomes for the 500 regular and 500 peak test shifts |
+| [`results/selected_q.json`](results/selected_q.json) | Validation-selected Q-table (seed 7) |
+| [`results/sensitivity.json`](results/sensitivity.json) | Stress-test metrics across the four Urgent arrival rates |

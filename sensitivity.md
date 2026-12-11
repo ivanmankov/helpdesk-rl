@@ -1,7 +1,7 @@
-# Controlled stress test
+# Urgent-demand stress test
 
-This exploratory follow-up varies only the intensity of extra Urgent arrivals. It uses 500 new base shifts drawn from the regular scenario and independent random streams for the extra arrivals. On each shift, additional tickets arrive from minute 180 through minute 300. The four levels add an expected 0, 0.6, 1.2, or 1.8 Urgent arrivals per 30 minutes during that window.
+After finishing the main comparison, I added a single-factor check that moves only the rate of extra Urgent arrivals while holding every other simulator setting constant. It draws 500 brand-new regular base shifts and injects extra Urgent tickets between minute 180 and minute 300 at four expected rates: 0, 0.6, 1.2, and 1.8 tickets per half-hour.
 
-Each higher level retains every ticket from the lower levels, including the existing arrival times and service requirements. Thinning one Poisson stream supplies the lower intensities. The Routine stream, staffing, starting state, service-time law, and SLA remain fixed. Both policies share the same tickets at each level. The threshold and Q-table were selected in the main experiment and are loaded unchanged. This follow-up was designed after the main experiment, and its results are reported separately.
+All four rates come from thinning one master Poisson stream. Nothing else moves. Every higher intensity keeps every single ticket from the lower levels with the exact same arrival timestamps and service times, while Routine traffic, staffing, SLA limits, and starting state stay fixed. Both frozen policies from the main run (threshold 1 and Q-learning seed 7) load straight from disk without retraining and see identical ticket streams at every level.
 
-Use average cost per shift and SLA breach rates by queue as the main comparison. Provide closing backlog separately for Urgent and Routine. For each level, the paired interval compares the two policies on the same shifts. A difference across levels is descriptive.
+The comparison tracks average cost per shift, SLA breach rates by queue, and closing backlog by queue. Paired 95% bootstrap intervals test the policy gap inside each arrival level. Any trend across the four levels is descriptive.
